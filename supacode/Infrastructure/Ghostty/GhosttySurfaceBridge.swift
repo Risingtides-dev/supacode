@@ -135,16 +135,20 @@ final class GhosttySurfaceBridge {
   }
 
   /// Sends a real keyboard event (press + release) to the Ghostty surface.
-  /// Key names follow W3C UI Events conventions: Enter, Tab, Escape, Backspace,
-  /// ArrowUp/Down/Left/Right, KeyA–KeyZ, Digit0–Digit9, F1–F12.
+  /// For Enter, follows key-down with ghostty_surface_text("\r") so the PTY
+  /// receives both the key event AND the carriage return byte.
   func sendKey(_ keyName: String) {
     guard let surface else { return }
     guard let key = GhosttyKeyMapping.from(name: keyName) else {
       terminalStateLogger.warning("sendKey: unknown key name '\(keyName)'")
       return
     }
-    // Send press then release for proper key semantics.
+    // Send press → text byte → release for proper key semantics.
     ghostty_surface_key(surface, key)
+    // Send \r text byte separately to avoid dangling CChar pointer in key struct.
+    if key.keycode == GHOSTTY_KEY_ENTER.rawValue {
+      ghostty_surface_text(surface, "\r", 1)
+    }
     ghostty_surface_key(surface, GhosttyKeyMapping.releaseKey(key.keycode))
   }
 

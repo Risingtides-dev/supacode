@@ -2,26 +2,19 @@ import GhosttyKit
 
 /// Maps W3C-style key name strings to Ghostty `ghostty_input_key_s` structs.
 /// Key names follow the W3C UI Events `KeyboardEvent.key` convention.
+///
+/// NOTE: text byte (\\r for Enter) is NOT set in the key struct. The caller
+/// (GhosttySurfaceBridge.sendKey) sends text separately via ghostty_surface_text
+/// to avoid dangling CChar pointer issues. The key event only carries keycode.
 enum GhosttyKeyMapping {
   static func from(name: String) -> ghostty_input_key_s? {
-    guard let raw = keyCode(for: name) else { return nil }
-    // Key-specific text byte: Enter→\r, Tab→\t, Escape→\x1b.
-    let txt: [CChar]? = {
-      switch raw {
-      case GHOSTTY_KEY_ENTER.rawValue:  return [0x1b, 0x5b, 0x31, 0x33, 0x75, 0]  // CSI u: \x1b[13u
-      case GHOSTTY_KEY_TAB.rawValue:    return [0x09, 0]                        // \t
-      case GHOSTTY_KEY_ESCAPE.rawValue: return [0x1b, 0]       // ESC
-      case GHOSTTY_KEY_BACKSPACE.rawValue: return [0x7f, 0]    // DEL
-      default: return nil
-      }
-    }()
-    let textPtr: UnsafePointer<CChar>? = txt?.withUnsafeBufferPointer { $0.baseAddress }
+    guard let keycode = keyCode(for: name) else { return nil }
     return ghostty_input_key_s(
       action: GHOSTTY_ACTION_PRESS,
       mods: GHOSTTY_MODS_NONE,
       consumed_mods: GHOSTTY_MODS_NONE,
-      keycode: raw,
-      text: textPtr,
+      keycode: keycode,
+      text: nil,
       unshifted_codepoint: 0,
       composing: false
     )
@@ -56,12 +49,10 @@ enum GhosttyKeyMapping {
     case "F11": return GHOSTTY_KEY_F11.rawValue
     case "F12": return GHOSTTY_KEY_F12.rawValue
     default:
-      // KeyA–KeyZ
       if name.count == 4, name.hasPrefix("Key"), let char = name.last,
          char.isASCII, char.isLetter {
         return GHOSTTY_KEY_A.rawValue + UInt32(char.asciiValue! - Character("A").asciiValue!)
       }
-      // Digit0–Digit9
       if name.count == 6, name.hasPrefix("Digit"), let char = name.last,
          char.isASCII, char.isNumber {
         return GHOSTTY_KEY_DIGIT_0.rawValue + UInt32(char.asciiValue! - Character("0").asciiValue!)
@@ -70,7 +61,6 @@ enum GhosttyKeyMapping {
     }
   }
 
-  /// Builds a key-release event for the same key.
   static func releaseKey(_ keycode: UInt32) -> ghostty_input_key_s {
     ghostty_input_key_s(
       action: GHOSTTY_ACTION_RELEASE,
