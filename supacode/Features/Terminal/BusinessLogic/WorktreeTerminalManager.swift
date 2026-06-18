@@ -230,6 +230,23 @@ final class WorktreeTerminalManager {
     return state.listSurfaces(tabID: terminalTabID)
   }
 
+  /// Sends a real keyboard event to a surface via ghostty_surface_key().
+  func sendKeyToSurface(worktreeID: String, tabID: String, surfaceID: String, key: String) -> Bool {
+    let decoded = worktreeID.removingPercentEncoding ?? worktreeID
+    guard let state = states[decoded],
+      let tabUUID = UUID(uuidString: tabID),
+      let surfaceUUID = UUID(uuidString: surfaceID)
+    else { return false }
+    let terminalTabID = TerminalTabID(rawValue: tabUUID)
+    state.selectTab(terminalTabID)
+    guard state.focusSurface(id: surfaceUUID),
+      let focusedId = state.focusedSurfaceIdByTab[terminalTabID],
+      let surface = state.surfaces[focusedId]
+    else { return false }
+    surface.sendKey(key)
+    return true
+  }
+
   func handleCommand(_ command: TerminalClient.Command) {
     if handleTabCommand(command) {
       return

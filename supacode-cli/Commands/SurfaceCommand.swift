@@ -10,6 +10,7 @@ struct SurfaceCommand: ParsableCommand {
       Focus.self,
       Split.self,
       Close.self,
+      SendKey.self,
     ],
     defaultSubcommand: Focus.self
   )
@@ -105,6 +106,31 @@ extension SurfaceCommand {
         )
       )
       print(resolvedID)
+    }
+  }
+
+  struct SendKey: ParsableCommand {
+    static let configuration = CommandConfiguration(
+      abstract: "Send a real keyboard event to a surface.")
+
+    @Option(name: [.short, .long], help: "Worktree ID. Defaults to \$SUPACODE_WORKTREE_ID.")
+    var worktree: String?
+
+    @Option(name: [.short, .long], help: "Tab ID. Defaults to \$SUPACODE_TAB_ID.")
+    var tab: String?
+
+    @Option(name: [.short, .long], help: "Surface ID. Defaults to \$SUPACODE_SURFACE_ID.")
+    var surface: String?
+
+    @Option(name: [.short, .long], help: "Key name (Enter, Tab, Escape, ArrowUp, etc.).")
+    var key: String
+
+    func run() throws {
+      let wID = try resolveWorktreeID(worktree)
+      let tID = try resolveTabID(tab)
+      let sID = try resolveSurfaceID(surface)
+      let params = ["worktreeID": wID, "tabID": tID, "surfaceID": sID, "key": key]
+      let _ = try QueryDispatcher.query(resource: "surface_key", params: params)
     }
   }
 

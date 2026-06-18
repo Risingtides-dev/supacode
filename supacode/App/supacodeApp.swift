@@ -368,6 +368,19 @@ struct SupacodeApp: App {
         return
       }
       AgentHookSocketServer.sendQueryResponse(clientFD: clientFD, data: surfaces)
+    case "surface_key":
+      guard let worktreeID = params["worktreeID"],
+            let tabID = params["tabID"],
+            let surfaceID = params["surfaceID"],
+            let key = params["key"]
+      else {
+        AgentHookSocketServer.sendCommandResponse(
+          clientFD: clientFD, ok: false, error: "Missing worktreeID/tabID/surfaceID/key for surface_key.")
+        return
+      }
+      let ok = terminalManager.sendKeyToSurface(
+        worktreeID: worktreeID, tabID: tabID, surfaceID: surfaceID, key: key)
+      AgentHookSocketServer.sendCommandResponse(clientFD: clientFD, ok: ok, error: ok ? nil : "Surface not found.")
     case "scripts":
       guard let worktreeID = params["worktreeID"] else {
         AgentHookSocketServer.sendCommandResponse(
