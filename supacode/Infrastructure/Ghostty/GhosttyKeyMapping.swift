@@ -8,8 +8,8 @@ enum GhosttyKeyMapping {
     // Key-specific text byte: Enter→\r, Tab→\t, Escape→\x1b.
     let txt: [CChar]? = {
       switch raw {
-      case GHOSTTY_KEY_ENTER.rawValue:  return [0x0d, 0]       // \r
-      case GHOSTTY_KEY_TAB.rawValue:    return [0x09, 0]       // \t
+      case GHOSTTY_KEY_ENTER.rawValue:  return [0x1b, 0x5b, 0x31, 0x33, 0x75, 0]  // CSI u: \x1b[13u
+      case GHOSTTY_KEY_TAB.rawValue:    return [0x09, 0]                        // \t
       case GHOSTTY_KEY_ESCAPE.rawValue: return [0x1b, 0]       // ESC
       case GHOSTTY_KEY_BACKSPACE.rawValue: return [0x7f, 0]    // DEL
       default: return nil
