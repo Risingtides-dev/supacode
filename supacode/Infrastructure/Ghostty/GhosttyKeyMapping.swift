@@ -1,26 +1,11 @@
 import GhosttyKit
 
-/// Maps W3C-style key name strings to Ghostty `ghostty_input_key_s` structs.
+/// Maps W3C-style key name strings to Ghostty keycodes.
 /// Key names follow the W3C UI Events `KeyboardEvent.key` convention.
-///
-/// NOTE: text byte (\\r for Enter) is NOT set in the key struct. The caller
-/// (GhosttySurfaceBridge.sendKey) sends text separately via ghostty_surface_text
-/// to avoid dangling CChar pointer issues. The key event only carries keycode.
+/// Public keyCode lookup for GhosttySurfaceBridge to build key events
+/// with properly scoped C string pointers via withCString.
 enum GhosttyKeyMapping {
-  static func from(name: String) -> ghostty_input_key_s? {
-    guard let keycode = keyCode(for: name) else { return nil }
-    return ghostty_input_key_s(
-      action: GHOSTTY_ACTION_PRESS,
-      mods: GHOSTTY_MODS_NONE,
-      consumed_mods: GHOSTTY_MODS_NONE,
-      keycode: keycode,
-      text: nil,
-      unshifted_codepoint: 0,
-      composing: false
-    )
-  }
-
-  private static func keyCode(for name: String) -> UInt32? {
+  static func keyCode(for name: String) -> UInt32? {
     switch name {
     case "Enter", "Return":       return GHOSTTY_KEY_ENTER.rawValue
     case "Tab":                   return GHOSTTY_KEY_TAB.rawValue
@@ -61,6 +46,7 @@ enum GhosttyKeyMapping {
     }
   }
 
+  /// Builds a key-release event with no modifiers and no text.
   static func releaseKey(_ keycode: UInt32) -> ghostty_input_key_s {
     ghostty_input_key_s(
       action: GHOSTTY_ACTION_RELEASE,

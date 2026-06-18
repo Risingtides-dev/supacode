@@ -135,21 +135,43 @@ final class GhosttySurfaceBridge {
   }
 
   /// Sends a real keyboard event (press + release) to the Ghostty surface.
-  /// For Enter, follows key-down with ghostty_surface_text("\r") so the PTY
-  /// receives both the key event AND the carriage return byte.
+  /// Uses Ghostty.Input.KeyEvent for proper C string pointer scoping.
   func sendKey(_ keyName: String) {
     guard let surface else { return }
-    guard let key = GhosttyKeyMapping.from(name: keyName) else {
+    guard let keycode = GhosttyKeyMapping.keyCode(for: keyName) else {
       terminalStateLogger.warning("sendKey: unknown key name '\(keyName)'")
       return
     }
-    // Send press → text byte → release for proper key semantics.
-    ghostty_surface_key(surface, key)
-    // Send \r text byte separately to avoid dangling CChar pointer in key struct.
-    if key.keycode == GHOSTTY_KEY_ENTER.rawValue {
-      ghostty_surface_text(surface, "\r", 1)
+    // Send press with text byte, then release. The text pointer is only
+    // valid inside the withCValue closure — no dangling pointer.
+    let text: String? = (keycode == GHOSTTY_KEY_ENTER.rawValue) ? "\r" : nil
+    if let text {
+      text.withCString { textPtr in
+        var press = ghostty_input_key_s(
+          action: GHOSTTY_ACTION_PRESS,
+          mods: GHOSTTY_MODS_NONE,
+          consumed_mods: GHOSTTY_MODS_NONE,
+          keycode: keycode,
+          text: textPtr,
+          unshifted_codepoint: 0,
+          composing: false
+        )
+        ghostty_surface_key(surface, press)
+      }
+    } else {
+      var press = ghostty_input_key_s(
+        action: GHOSTTY_ACTION_PRESS,
+        mods: GHOSTTY_MODS_NONE,
+        consumed_mods: GHOSTTY_MODS_NONE,
+        keycode: keycode,
+        text: nil,
+        unshifted_codepoint: 0,
+        composing: false
+      )
+      ghostty_surface_key(surface, press)
     }
-    ghostty_surface_key(surface, GhosttyKeyMapping.releaseKey(key.keycode))
+    ghostty_surface_key(surface, GhosttyKeyMapping.releaseKey(keycode))
+  }
   }
 
   func closeSurface(processAlive: Bool) {
