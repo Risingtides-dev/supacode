@@ -5,7 +5,26 @@ import GhosttyKit
 enum GhosttyKeyMapping {
   static func from(name: String) -> ghostty_input_key_s? {
     guard let raw = keyCode(for: name) else { return nil }
-    return makeKey(raw)
+    // Key-specific text byte: Enter→\r, Tab→\t, Escape→\x1b.
+    let txt: [CChar]? = {
+      switch raw {
+      case GHOSTTY_KEY_ENTER.rawValue:  return [0x0d, 0]       // \r
+      case GHOSTTY_KEY_TAB.rawValue:    return [0x09, 0]       // \t
+      case GHOSTTY_KEY_ESCAPE.rawValue: return [0x1b, 0]       // ESC
+      case GHOSTTY_KEY_BACKSPACE.rawValue: return [0x7f, 0]    // DEL
+      default: return nil
+      }
+    }()
+    let textPtr: UnsafePointer<CChar>? = txt?.withUnsafeBufferPointer { $0.baseAddress }
+    return ghostty_input_key_s(
+      action: GHOSTTY_ACTION_PRESS,
+      mods: GHOSTTY_MODS_NONE,
+      consumed_mods: GHOSTTY_MODS_NONE,
+      keycode: raw,
+      text: textPtr,
+      unshifted_codepoint: 0,
+      composing: false
+    )
   }
 
   private static func keyCode(for name: String) -> UInt32? {
@@ -49,19 +68,6 @@ enum GhosttyKeyMapping {
       }
       return nil
     }
-  }
-
-  /// Builds a key-press event with no modifiers.
-  private static func makeKey(_ keycode: UInt32) -> ghostty_input_key_s {
-    ghostty_input_key_s(
-      action: GHOSTTY_ACTION_PRESS,
-      mods: GHOSTTY_MODS_NONE,
-      consumed_mods: GHOSTTY_MODS_NONE,
-      keycode: keycode,
-      text: nil,
-      unshifted_codepoint: 0,
-      composing: false
-    )
   }
 
   /// Builds a key-release event for the same key.
