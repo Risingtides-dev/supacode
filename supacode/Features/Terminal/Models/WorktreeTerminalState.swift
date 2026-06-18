@@ -528,6 +528,24 @@ final class WorktreeTerminalState {
     surface.sendText(text)
   }
 
+  /// Same as focusAndInsertText, then sends a real key event (press + release).
+  /// Use when the receiving program needs a real Enter/Tab/etc. keystroke, not just text bytes.
+  func focusAndInsertTextWithKey(_ text: String, key: String) {
+    guard let tabId = tabManager.selectedTabId,
+      let focusedId = focusedSurfaceIdByTab[tabId],
+      let surface = surfaces[focusedId]
+    else {
+      terminalStateLogger.warning("focusAndInsertTextWithKey: no focused surface")
+      return
+    }
+    terminalStateLogger.info("focusAndInsertTextWithKey: sending \(text.count) chars + key \(key) to surface \(focusedId)")
+    surface.requestFocus()
+    if !text.isEmpty {
+      surface.sendText(text)
+    }
+    surface.sendKey(key)
+  }
+
   func syncFocus(windowIsKey: Bool, windowIsVisible: Bool) {
     lastWindowIsKey = windowIsKey
     lastWindowIsVisible = windowIsVisible

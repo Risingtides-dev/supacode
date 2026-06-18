@@ -134,6 +134,20 @@ final class GhosttySurfaceBridge {
     sendText(finalCommand)
   }
 
+  /// Sends a real keyboard event (press + release) to the Ghostty surface.
+  /// Key names follow W3C UI Events conventions: Enter, Tab, Escape, Backspace,
+  /// ArrowUp/Down/Left/Right, KeyA–KeyZ, Digit0–Digit9, F1–F12.
+  func sendKey(_ keyName: String) {
+    guard let surface else { return }
+    guard let key = GhosttyKeyMapping.from(name: keyName) else {
+      terminalStateLogger.warning("sendKey: unknown key name '\(keyName)'")
+      return
+    }
+    // Send press then release for proper key semantics.
+    ghostty_surface_key(surface, key)
+    ghostty_surface_key(surface, GhosttyKeyMapping.releaseKey(key.keycode))
+  }
+
   func closeSurface(processAlive: Bool) {
     onCloseRequest?(processAlive)
   }

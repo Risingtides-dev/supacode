@@ -32,7 +32,7 @@ enum Deeplink: Equatable, Sendable {
     case tab(tabID: UUID)
     case tabNew(input: String?, id: UUID?)
     case tabDestroy(tabID: UUID)
-    case surface(tabID: UUID, surfaceID: UUID, input: String?)
+    case surface(tabID: UUID, surfaceID: UUID, input: String?, key: String? = nil)
     case surfaceSplit(tabID: UUID, surfaceID: UUID, direction: SplitDirection, input: String?, id: UUID?)
     case surfaceDestroy(tabID: UUID, surfaceID: UUID)
   }

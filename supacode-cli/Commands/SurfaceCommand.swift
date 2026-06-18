@@ -57,12 +57,15 @@ extension SurfaceCommand {
     @Option(name: [.short, .long], help: "Command to send to the surface.")
     var input: String?
 
+    @Option(name: .customLong("key"), help: "Key event to send (Enter, Tab, Escape, ArrowUp, etc.).")
+    var key: String?
+
     func run() throws {
       let wID = try resolveWorktreeID(worktree)
       let tID = try resolveTabID(tab)
       let sID = try resolveSurfaceID(surface)
       try Dispatcher.dispatch(
-        deeplinkURL: DeeplinkURLBuilder.surfaceFocus(worktreeID: wID, tabID: tID, surfaceID: sID, input: input)
+        deeplinkURL: DeeplinkURLBuilder.surfaceFocus(worktreeID: wID, tabID: tID, surfaceID: sID, input: input, key: key)
       )
     }
   }

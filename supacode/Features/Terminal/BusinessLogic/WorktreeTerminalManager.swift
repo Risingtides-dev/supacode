@@ -271,14 +271,16 @@ final class WorktreeTerminalManager {
       terminal.tabManager.beginTabRename(tabID)
     case .selectTab(let worktree, let tabID):
       state(for: worktree).selectTab(tabID)
-    case .focusSurface(let worktree, let tabID, let surfaceID, let input):
+    case .focusSurface(let worktree, let tabID, let surfaceID, let input, let key):
       let terminal = state(for: worktree)
       terminal.selectTab(tabID)
       guard terminal.focusSurface(id: surfaceID) else {
         terminalLogger.warning("focusSurface: surface \(surfaceID) not found in worktree \(worktree.id).")
         break
       }
-      if let input, !input.isEmpty {
+      if let key {
+        terminal.focusAndInsertTextWithKey(input ?? "", key: key)
+      } else if let input, !input.isEmpty {
         terminal.focusAndInsertText(input + "\r")
       }
     case .splitSurface(let worktree, let tabID, let surfaceID, let direction, let input, let id):

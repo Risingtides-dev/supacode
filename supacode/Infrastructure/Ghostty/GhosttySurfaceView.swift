@@ -1816,6 +1816,12 @@ extension GhosttySurfaceView: NSServicesMenuRequestor {
     }
   }
 
+  /// Sends a real keyboard event (press + release) to the Ghostty surface.
+  /// Delegates to GhosttySurfaceBridge.sendKey for the actual ghostty_surface_key call.
+  func sendKey(_ keyName: String) {
+    bridge.sendKey(keyName)
+  }
+
   func readSelection(from pboard: NSPasteboard) -> Bool {
     guard let str = pboard.getOpinionatedStringContents() else { return false }
     let len = str.utf8CString.count

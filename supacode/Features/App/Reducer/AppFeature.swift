@@ -1435,7 +1435,7 @@ struct AppFeature {
     switch action {
     case .run, .runScript, .tabNew, .surfaceSplit:
       spawnsShell = true
-    case .surface(_, _, let input):
+    case .surface(_, _, let input, _):
       spawnsShell = input?.isEmpty == false
     case .select, .stop, .stopScript, .tab, .tabDestroy, .surfaceDestroy,
       .archive, .unarchive, .delete, .pin, .unpin:
@@ -1538,7 +1538,7 @@ struct AppFeature {
       return sendTerminalCommand(worktreeID: worktreeID, state: state) { worktree in
         .destroyTab(worktree, tabID: TerminalTabID(rawValue: tabID))
       }
-    case .surface(let tabID, let surfaceID, let input):
+    case .surface(let tabID, let surfaceID, let input, let key):
       guard validateSurface(worktreeID: worktreeID, tabID: tabID, surfaceID: surfaceID, state: &state) else {
         return .none
       }
@@ -1550,7 +1550,7 @@ struct AppFeature {
           action: action, state: &state)
       }
       return sendTerminalCommand(worktreeID: worktreeID, state: state) { worktree in
-        .focusSurface(worktree, tabID: TerminalTabID(rawValue: tabID), surfaceID: surfaceID, input: input)
+        .focusSurface(worktree, tabID: TerminalTabID(rawValue: tabID), surfaceID: surfaceID, input: input, key: key)
       }
     case .surfaceSplit(let tabID, let surfaceID, let direction, let input, let id):
       guard validateSurface(worktreeID: worktreeID, tabID: tabID, surfaceID: surfaceID, state: &state) else {

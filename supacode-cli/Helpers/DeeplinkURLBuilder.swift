@@ -49,9 +49,12 @@ nonisolated enum DeeplinkURLBuilder {
 
   // MARK: - Surface.
 
-  static func surfaceFocus(worktreeID: String, tabID: String, surfaceID: String, input: String?) -> String {
+  static func surfaceFocus(worktreeID: String, tabID: String, surfaceID: String, input: String?, key: String? = nil) -> String {
     var url = "supacode://worktree/\(worktreeID)/tab/\(tabID)/surface/\(surfaceID)"
-    if let input { url += "?input=\(percentEncodeQueryValue(input))" }
+    var params: [String] = []
+    if let input { params.append("input=\(percentEncodeQueryValue(input))") }
+    if let key { params.append("key=\(percentEncodeQueryValue(key))") }
+    if !params.isEmpty { url += "?\(params.joined(separator: "&"))" }
     return url
   }
 

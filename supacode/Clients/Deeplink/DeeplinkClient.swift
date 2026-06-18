@@ -217,6 +217,7 @@ private nonisolated enum DeeplinkParser {
     }
 
     let input = queryItems.first(where: { $0.name == "input" })?.value
+    let key = queryItems.first(where: { $0.name == "key" })?.value
 
     if pathSegments.count >= 6, pathSegments[5] == "destroy" {
       return .worktree(
@@ -240,7 +241,7 @@ private nonisolated enum DeeplinkParser {
 
     return .worktree(
       id: worktreeID,
-      action: .surface(tabID: tabUUID, surfaceID: surfaceUUID, input: input),
+      action: .surface(tabID: tabUUID, surfaceID: surfaceUUID, input: input, key: key),
     )
   }
 

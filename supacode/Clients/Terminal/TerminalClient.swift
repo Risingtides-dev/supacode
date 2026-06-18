@@ -48,7 +48,7 @@ struct TerminalClient {
     case navigateSearchPrevious(Worktree)
     case endSearch(Worktree)
     case selectTab(Worktree, tabID: TerminalTabID)
-    case focusSurface(Worktree, tabID: TerminalTabID, surfaceID: UUID, input: String? = nil)
+    case focusSurface(Worktree, tabID: TerminalTabID, surfaceID: UUID, input: String? = nil, key: String? = nil)
     case splitSurface(
       Worktree, tabID: TerminalTabID, surfaceID: UUID, direction: SplitDirection,
       input: String?, id: UUID? = nil)
