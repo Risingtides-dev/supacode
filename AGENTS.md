@@ -92,6 +92,14 @@ Reducer ← .repositories(.worktreeInfoEvent(Event)) ← AsyncStream<Event>
 - App-level tab actions should be triggered by Ghostty actions (`GHOSTTY_ACTION_NEW_TAB` / `GHOSTTY_ACTION_CLOSE_TAB`) to honor user custom bindings.
 - `GhosttySurfaceView.performKeyEquivalent` routes bound keys to Ghostty first; only unbound keys fall through to the app.
 
+## StitchpadKit Native Cockpit
+
+- `docs/stitchpadkit-contract.md` owns the native Stitchpad cockpit contract and must stay adapter-neutral.
+- `supacode/Features/StitchpadKit` is an isolated SwiftUI/model surface for timeline, roster, tasks, claims/proofs, media, and composer UI.
+- StitchpadKit reads existing Stitchpad relay/CLI/MCP contracts. It must not invent a Supacode-only backend or make Supacode the protocol source of truth.
+- Do not add wake transport authority, `zmx`, send-key, adapter migration, PWA, or relay behavior to StitchpadKit. Those belong in the send-key and adapter workstreams.
+- Keep early StitchpadKit views pure and injected by snapshot/callbacks. Introduce a TCA feature only when live polling/posting clients and reducer actions are added.
+
 ## Code Guidelines
 
 - Target macOS 26.0+, Swift 6.0
